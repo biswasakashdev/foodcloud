@@ -5,3 +5,6 @@ build/
 .wrangler/
 
 .serena/
+
+.env*
+!.env.example
