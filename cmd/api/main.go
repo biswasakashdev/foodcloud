@@ -10,9 +10,9 @@ import (
 	srvc "github.com/biswasakashdev/foodcloud/internal/domain/service"
 	userRepository "github.com/biswasakashdev/foodcloud/internal/postgres/user"
 	"github.com/biswasakashdev/foodcloud/internal/routes"
+	"github.com/biswasakashdev/foodcloud/web"
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/syumai/workers-go"
 )
 
 func main() {
@@ -62,5 +62,16 @@ func main() {
 
 	router.Mount("/api/v1/auth", authRouter)
 
-	workers.Serve(router)
+	// Web router
+
+	webRouter := web.NewWebHandler()
+
+	router.Mount("/", webRouter)
+
+	log.Printf("Server running on port %s\n", cnfg.Port)
+
+	err = http.ListenAndServe(":"+cnfg.Port, router)
+	if err != nil {
+		log.Println("Server exited: ", err)
+	}
 }

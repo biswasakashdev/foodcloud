@@ -36,9 +36,8 @@ func (r *PostgresUserRepository) CreateUser(ctx context.Context, userModel *mode
 		&u.email,
 		&u.hashedPassword,
 		&u.createdAt,
-		&u.updatedAt,
 		&u.accountLocked,
-		&u.avatar,
+		&u.avatarURL,
 	)
 
 	if err != nil {
@@ -63,9 +62,8 @@ func (r *PostgresUserRepository) FindUserByEmail(ctx context.Context, email stri
 		&u.email,
 		&u.hashedPassword,
 		&u.createdAt,
-		&u.updatedAt,
 		&u.accountLocked,
-		&u.avatar,
+		&u.avatarURL,
 	)
 
 	if err != nil {
@@ -93,9 +91,8 @@ func (r *PostgresUserRepository) FindUserByID(ctx context.Context, userID model.
 		&u.email,
 		&u.hashedPassword,
 		&u.createdAt,
-		&u.updatedAt,
 		&u.accountLocked,
-		&u.avatar,
+		&u.avatarURL,
 	)
 
 	if err != nil {
@@ -115,7 +112,7 @@ func (r *PostgresUserRepository) toModel(u *user) *model.User {
 		FirstName:      u.firstName,
 		LastName:       u.lastName,
 		AccountLocked:  u.accountLocked,
-		Avatar:         u.avatar,
+		Avatar:         u.avatarURL,
 		HashedPassword: u.hashedPassword,
 		CreatedAt:      u.createdAt.String(),
 	}

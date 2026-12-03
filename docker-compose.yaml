@@ -1,0 +1,19 @@
+services:
+  app:
+    image: biswasakash/food-cloud:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgresql://dev:password@postgres:5432/foodcloud?sslmode=disable
+      - JWT_SECRET=e27f77c2da16446d45d3d3216f8756599276eddb7de48a173469e486de19dac1
+      - PORT=8080
+    depends_on:
+      - postgres
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=dev
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=foodcloud
+    ports:
+      - "5432:5432"

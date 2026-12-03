@@ -88,7 +88,7 @@ func GetEnvOrDefault(key, fallback string) string {
 	return value
 }
 
-// GetRequired returns an error if the variable is missing or empty.
+// GetRequired panics if the variable is missing or empty.
 func GetRequired(key string) string {
 	value := os.Getenv(key)
 

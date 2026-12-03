@@ -34,45 +34,53 @@ func NewAuthHandler(cfg *config.AppConfig, authService *srvc.AuthService, userSe
 
 	router := chi.NewRouter()
 
-	/*
-	* Configureing oauth2 and openid connect to implmemnent single signin
-
-	 */
-
-	// Initialize OIDC Provider via auto-discovery (fetches keys, endpoints)
-
-	ctx := context.Background()
-	provider, err := oidc.NewProvider(ctx, "https://accounts.google.com")
-
-	if err != nil {
-		log.Fatalf("Failed to query provider: %v", err)
-	}
-
-	// Configure OAuth2 endpoints from OIDC provider metadata
-	oauthConfig := oauth2.Config{
-		ClientID:     cfg.GoogleClientID,
-		ClientSecret: cfg.GoogleClientSecret,
-		RedirectURL:  cfg.GoogleRedirectURL,
-		Endpoint:     provider.Endpoint(),
-		Scopes:       []string{oidc.ScopeOpenID, oidc.ScopeProfile, oidc.ScopeEmail},
-	}
-
 	authHandle := authHandler{
-		authService:  authService,
-		userService:  userService,
-		googleCfg:    &oauthConfig,
-		oidcVerifier: provider.Verifier(&oidc.Config{ClientID: cfg.GoogleClientID}),
+		authService: authService,
+		userService: userService,
 	}
-
 	router.Post("/", authHandle.login)
 	router.Get("/", authHandle.refreshToken)
-	router.Route("/oauth2/google", func(r chi.Router) {
-		r.Get("/", authHandle.signInWithGoogle)
-		r.Get("/callback", authHandle.handleCallback)
-	})
 
 	router.Post("/register", authHandle.register)
 	router.Delete("/", authHandle.logout)
+
+	if cfg.EnableGoogleAuth {
+
+		/*
+		* Configureing oauth2 and openid connect to implmemnent single signin
+
+		 */
+
+		// Initialize OIDC Provider via auto-discovery (fetches keys, endpoints)
+
+		ctx := context.Background()
+		provider, err := oidc.NewProvider(ctx, "https://accounts.google.com")
+
+		if err != nil {
+			log.Fatalf("Failed to query provider: %v", err)
+		}
+		router.Route("/google", func(r chi.Router) {
+			r.Get("/", authHandle.signInWithGoogle)
+			r.Get("/callback", authHandle.handleCallback)
+		})
+
+		// Configure OAuth2 endpoints from OIDC provider metadata
+		oauthConfig := oauth2.Config{
+			ClientID:     cfg.GoogleClientID,
+			ClientSecret: cfg.GoogleClientSecret,
+			RedirectURL:  cfg.GoogleRedirectURL,
+			Endpoint:     provider.Endpoint(),
+			Scopes:       []string{oidc.ScopeOpenID, oidc.ScopeProfile, oidc.ScopeEmail},
+		}
+		router.Route("/oauth2/google", func(r chi.Router) {
+			r.Get("/", authHandle.signInWithGoogle)
+			r.Get("/callback", authHandle.handleCallback)
+		})
+
+		authHandle.googleCfg = &oauthConfig
+		authHandle.oidcVerifier = provider.Verifier(&oidc.Config{ClientID: cfg.GoogleClientID})
+
+	}
 
 	return router
 }
