@@ -7,12 +7,12 @@ import (
 	"net/http"
 
 	"github.com/biswasakashdev/foodcloud/internal/config"
+	db "github.com/biswasakashdev/foodcloud/internal/db"
 	srvc "github.com/biswasakashdev/foodcloud/internal/domain/service"
 	userRepository "github.com/biswasakashdev/foodcloud/internal/postgres/user"
 	"github.com/biswasakashdev/foodcloud/internal/routes"
 	"github.com/biswasakashdev/foodcloud/web"
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
@@ -36,16 +36,10 @@ func main() {
 	}
 
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, cnfg.DatabaseURL)
-	if err != nil {
-		log.Fatalf("Unable to connect to database: %v\n", err)
-	}
-	defer pool.Close()
 
-	// Verify the connection
-	if err := pool.Ping(ctx); err != nil {
-		log.Fatalf("Database ping failed: %v\n", err)
-	}
+	pool := db.NewConnectionPool(ctx, cnfg)
+
+	defer pool.Close()
 
 	// Initialise repositories
 
